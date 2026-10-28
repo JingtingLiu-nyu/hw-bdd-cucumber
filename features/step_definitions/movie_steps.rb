@@ -4,8 +4,8 @@ Given(/the following movies exist/) do |movies_table|
   movies_table.hashes.each do |movie|
     # each returned element will be a hash whose key is the table header.
     # you should arrange to add that movie to the database here.
-  end
-  pending "Fill in this step in movie_steps.rb"
+    Movie.create!(movie)
+    end
 end
 
 Then(/(.*) seed movies should exist/) do |n_seeds|
@@ -18,7 +18,14 @@ end
 Then(/^I should see "(.*)" before "(.*)" in the movie list$/) do |e1, e2|
   #  ensure that that e1 occurs before e2.
   #  page.body is the entire content of the page as a string.
-  pending "Fill in this step in movie_steps.rb"
+  movie_list = page.find('#movies').text
+
+  first_pos = movie_list.index(e1)
+  second_pos = movie_list.index(e2)
+
+  expect(first_pos).not_to be_nil
+  expect(second_pos).not_to be_nil
+  expect(first_pos).to be < second_pos
 end
 
 
@@ -29,17 +36,31 @@ When(/I check the following ratings: (.*)/) do |rating_list|
   # HINT: use String#split to split up the rating_list, then
   #   iterate over the ratings and reuse the "When I check..." or
   #   "When I uncheck..." steps in lines 89-95 of web_steps.rb
-  pending "Fill in this step in movie_steps.rb"
+  ratings = rating_list.split(',').map(&:strip)
+
+  ratings.each do |rating|
+    check(rating)
+  end
 end
 
 Then(/^I should (not )?see the following movies: (.*)$/) do |no, movie_list|
   # Take a look at web_steps.rb Then /^(?:|I )should see "([^"]*)"$/
-  pending "Fill in this step in movie_steps.rb"
+  movies = movie_list.split(',').map(&:strip)
+  movie_list_element = page.find('#movies')
+
+  movies.each do |movie|
+    if no
+      expect(movie_list_element).not_to have_text(movie)
+    else
+      expect(movie_list_element).to have_text(movie)
+    end
+  end
 end
 
 Then(/^I should see all the movies$/) do
   # Make sure that all the movies in the app are visible in the table
-  pending "Fill in this step in movie_steps.rb"
+  displayed_movies = page.all('#movies > div[id^="movie_"]')
+  expect(displayed_movies.count).to eq(Movie.count)
 end
 
 ### Utility Steps Just for this assignment.
